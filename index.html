@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 3 · Derechos culturales y acceso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #F4F1E9;
+  --card: #FBFAF6;
+  --ink-blue: #1F3A5F;
+  --ink-blue-light: #3E5C82;
+  --wine: #7A2E3A;
+  --gold: #A8873E;
+  --ink: #1A1814;
+  --ink-soft: #3A342C;
+  --mid: #6E655A;
+  --border: #D9D0C0;
+  --border-soft: #E6DFD2;
+  --serif: 'Spectral', Georgia, serif;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+}
+
+.deck { width: 100%; height: 100vh; position: relative; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--paper);
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+
+/* ---------- Progress + nav ---------- */
+.progress-bar {
+  position: fixed;
+  bottom: 0; left: 0;
+  height: 3px;
+  background: var(--wine);
+  transition: width 0.4s ease;
+  z-index: 100;
+}
+.counter {
+  position: fixed;
+  bottom: 14px; right: 20px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--mid);
+  z-index: 100;
+}
+.nav {
+  position: fixed;
+  bottom: 10px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 8px;
+  z-index: 100;
+}
+.nav button {
+  background: none; border: 1px solid var(--border);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--mid);
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.nav button:hover { background: var(--card); color: var(--ink-blue); border-color: var(--ink-blue); }
+
+/* ---------- Standard slide header ---------- */
+.slide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 44px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.slide-tag {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 4px;
+}
+.slide-h1 {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--ink-blue);
+  line-height: 1.2;
+}
+.slide-number-bg {
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+}
+.slide-body {
+  flex: 1;
+  padding: 28px 44px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Cover ---------- */
+.cover {
+  justify-content: center;
+  padding: 0 60px;
+}
+.cover-frame {
+  position: absolute;
+  inset: 26px;
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+.cover-frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--border-soft);
+}
+.cover-seal {
+  position: absolute;
+  top: 54px; right: 66px;
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  line-height: 1.5;
+}
+.cover-kicker {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 22px;
+}
+.cover-session {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--mid);
+  margin-bottom: 14px;
+}
+.cover h1 {
+  font-family: var(--serif);
+  font-size: 50px;
+  font-weight: 800;
+  color: var(--ink-blue);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  max-width: 16ch;
+  margin-bottom: 24px;
+}
+.cover h1 em { color: var(--wine); font-style: italic; font-weight: 700; }
+.cover-sub {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-style: italic;
+  color: var(--ink-soft);
+  max-width: 46ch;
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+.cover-meta {
+  display: flex;
+  gap: 26px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--mid);
+  letter-spacing: 0.04em;
+}
+.cover-meta span { display: flex; align-items: center; gap: 7px; }
+.cover-meta b { color: var(--ink-blue); font-weight: 600; }
+
+/* ---------- Agenda ---------- */
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+}
+.agenda-item {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.agenda-num {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+  width: 34px;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.agenda-text { flex: 1; }
+.agenda-text h3 {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink-blue);
+  margin-bottom: 2px;
+}
+.agenda-text p {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--mid);
+  line-height: 1.4;
+}
+.agenda-time {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--wine);
+  flex-shrink: 0;
+}
+
+/* ---------- Generic text blocks ---------- */
+.lead {
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.48;
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin-bottom: 22px;
+}
+.lead b { color: var(--ink-blue); font-weight: 600; }
+.body-text {
+  font-family: var(--sans);
+  font-size: 17.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 58ch;
+  margin-bottom: 14px;
+}
+.body-text b { color: var(--ink-blue); font-weight: 600; }
+
+/* ---------- Concept key ---------- */
+.concept {
+  background: var(--ink-blue);
+  color: var(--card);
+  padding: 24px 28px;
+  border-left: 4px solid var(--gold);
+  max-width: 62ch;
+  margin: 6px 0 22px;
+}
+.concept .lbl {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.concept p {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.42;
+  font-weight: 500;
+}
+.concept p em { color: var(--gold); font-style: italic; }
+
+/* ---------- Ficha de artículo (signature component) ---------- */
+.ficha {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--wine);
+  padding: 16px 22px;
+  max-width: 62ch;
+  margin: 8px 0;
+  position: relative;
+}
+.ficha-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.ficha-art {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--wine);
+  letter-spacing: 0.01em;
+}
+.ficha-law {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+}
+.ficha p {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.ficha p b { color: var(--ink-blue); font-weight: 600; }
+.ficha-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.ficha.tight { padding: 13px 20px; }
+.ficha.tight .ficha-art { font-size: 18px; }
+.ficha.tight p { font-size: 14.5px; }
+
+/* ---------- Two column compare ---------- */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 10px 0 18px;
+  max-width: 68ch;
+}
+.compare-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+}
+.compare-col.autor { border-top: 3px solid var(--ink-blue); }
+.compare-col.industrial { border-top: 3px solid var(--gold); }
+.compare-col h4 {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-blue);
+  margin-bottom: 5px;
+}
+.compare-col .sub {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 11px;
+}
+.compare-col.industrial h4 { color: var(--ink-soft); }
+.compare-col p {
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.compare-col p b { color: var(--ink-blue); font-weight: 600; }
+.compare-col .tagline {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--mid);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+
+/* ---------- Case block ---------- */
+.case {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px 26px;
+  max-width: 68ch;
+  margin: 6px 0 16px;
+  border-left: 4px solid var(--wine);
+}
+.case-tag {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.case-tag .flag {
+  font-size: 10px;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  letter-spacing: 0.1em;
+}
+.case h3 {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--ink-blue);
+  margin-bottom: 9px;
+}
+.case p {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+.case p b { color: var(--ink-blue); font-weight: 600; }
+.case .open-note {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--mid);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.case-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 74ch; }
+.case-duo .case { margin: 0; max-width: none; }
+.case-duo .case h3 { font-size: 20px; }
+.case-duo .case p { font-size: 14.5px; }
+
+/* ---------- Question to group ---------- */
+.qgroup {
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--ink-blue);
+}
+.qgroup .slide-body { justify-content: center; }
+.qgroup .q-label {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+.qgroup .q-text {
+  font-family: var(--serif);
+  font-size: 33px;
+  font-weight: 600;
+  color: var(--card);
+  line-height: 1.32;
+  max-width: 26ch;
+  font-style: italic;
+}
+.qgroup .q-hint {
+  font-family: var(--sans);
+  font-size: 15px;
+  color: rgba(251,250,246,0.7);
+  margin-top: 22px;
+  max-width: 52ch;
+  line-height: 1.5;
+}
+
+/* ---------- Apertura hook ---------- */
+.hook-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+  max-width: 58ch;
+}
+.pocket-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 4px 0 8px;
+  max-width: 66ch;
+}
+.pocket {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+}
+.pocket.one { border-top: 3px solid var(--ink-blue); }
+.pocket.two { border-top: 3px solid var(--gold); }
+.pocket .p-lbl {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 8px;
+}
+.pocket h4 {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink-blue);
+  margin-bottom: 6px;
+}
+.pocket p {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* ---------- Menu grid (art 27) ---------- */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 20px;
+  margin: 10px 0 16px;
+  max-width: 70ch;
+}
+.menu-item {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.menu-item .m-mark {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.menu-item span.txt {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.menu-item span.txt b { color: var(--ink-blue); font-weight: 600; }
+
+/* ---------- Task ---------- */
+.task-slide { background: var(--paper); }
+.task-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  padding: 26px 32px;
+  max-width: 66ch;
+}
+.task-kicker {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-bottom: 8px;
+}
+.task-card h3 {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--ink-blue);
+  margin-bottom: 13px;
+}
+.task-card p { font-family: var(--sans); font-size: 16px; line-height: 1.56; color: var(--ink-soft); margin-bottom: 12px; }
+.task-card p b { color: var(--ink-blue); font-weight: 600; }
+.task-card ul { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 8px 0 14px; }
+.task-card li {
+  font-family: var(--sans);
+  font-size: 15.5px;
+  color: var(--ink-soft);
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.45;
+}
+.task-card li::before { content: "§"; position: absolute; left: 0; color: var(--gold); font-weight: 700; }
+.task-card li b { color: var(--ink-blue); font-weight: 600; }
+.task-meta {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.task-meta span { font-family: var(--sans); font-size: 13px; color: var(--mid); }
+.task-meta b { color: var(--ink-blue); font-weight: 600; }
+
+/* ---------- Closing ---------- */
+.closing { justify-content: center; align-items: center; text-align: center; background: var(--ink-blue); }
+.closing-frame { position: absolute; inset: 26px; border: 1px solid rgba(168,135,62,0.4); pointer-events: none; }
+.closing .rule {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+.closing h2 {
+  font-family: var(--serif);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--card);
+  line-height: 1.28;
+  max-width: 24ch;
+  font-style: italic;
+  margin-bottom: 26px;
+}
+.closing h2 b { color: var(--gold); font-weight: 700; font-style: normal; }
+.closing .next {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  color: rgba(251,250,246,0.72);
+  letter-spacing: 0.04em;
+}
+
+/* section eyebrow inside body */
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+/* ---------- Trío de tarjetas (S2) ---------- */
+.trio {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin: 8px 0 18px;
+  max-width: 82ch;
+}
+.trio .pocket { border-top: 3px solid var(--ink-blue); }
+.trio .pocket:nth-child(2) { border-top-color: var(--gold); }
+.trio .pocket:nth-child(3) { border-top-color: var(--wine); }
+.trio .pocket .big {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+/* ---------- Pasos numerados (S2) ---------- */
+.steps { list-style: none; display: flex; flex-direction: column; gap: 10px; max-width: 66ch; margin: 4px 0 16px; counter-reset: paso; }
+.steps li {
+  counter-increment: paso;
+  display: flex; gap: 16px; align-items: baseline;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  padding: 11px 18px;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.steps li::before {
+  content: counter(paso, decimal-leading-zero);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.steps li b { color: var(--ink-blue); font-weight: 600; }
+.steps.escalera li:nth-child(1) { margin-left: 0; }
+.steps.escalera li:nth-child(2) { margin-left: 28px; }
+.steps.escalera li:nth-child(3) { margin-left: 56px; }
+
+/* ---------- Tabla tipo ficha (S2) ---------- */
+.ftable { width: 100%; max-width: 86ch; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--wine); margin: 6px 0 16px; }
+.ftable th {
+  font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--wine); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+.ftable td { font-family: var(--sans); font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); padding: 10px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+.ftable td b { color: var(--ink-blue); font-weight: 600; }
+.ftable tr:last-child td { border-bottom: none; }
+.ftable.q td:first-child { font-family: var(--serif); font-weight: 700; color: var(--ink-blue); font-size: 16px; width: 34%; }
+
+@media (max-width: 640px) {
+  .slide-header { padding: 16px 22px 12px; }
+  .slide-body { padding: 20px; }
+  .cover { padding: 0 30px; }
+  .cover h1 { font-size: 32px; }
+  .cover-sub { font-size: 16px; }
+  .cover-seal { display: none; }
+  .compare, .menu-grid, .pocket-row, .case-duo, .trio { grid-template-columns: 1fr; }
+  .steps.escalera li { margin-left: 0 !important; }
+  .ftable td, .ftable th { padding: 8px; font-size: 13px; }
+  .qgroup .q-text { font-size: 24px; }
+  .closing h2 { font-size: 26px; }
+  .slide-number-bg { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · PORTADA -->
+<section class="slide cover active">
+  <div class="cover-frame"></div>
+  <div class="cover-seal">Legislación<br>Cultural<br>· LC ·</div>
+  <div class="cover-kicker">Legislación Cultural I</div>
+  <div class="cover-session">Semana 03 de 16 · Asíncrona</div>
+  <h1>Tener derecho no es lo mismo que <em>poder entrar</em></h1>
+  <p class="cover-sub">Derechos culturales y acceso: las barreras económicas, físicas y de comunicación que dejan gente afuera.</p>
+  <div class="cover-meta">
+    <span><b>LDEC</b> · 2º cuatrimestre</span>
+    <span><b>Prof.</b> Ed Turner</span>
+    <span><b>Duración</b> 60 min</span>
+  </div>
+</section>
+
+<!-- 02 · AGENDA -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Agenda · Semana 3</div>
+      <div class="slide-h1">Lo que vemos hoy</div>
+    </div>
+    <div class="slide-number-bg">00</div>
+  </div>
+  <div class="slide-body">
+    <div class="agenda-list">
+      <div class="agenda-item">
+        <div class="agenda-num">01</div>
+        <div class="agenda-text"><h3>La invitación</h3><p>Una fiesta a la que estás invitado, pero no puedes entrar.</p></div>
+        <div class="agenda-time">6 MIN</div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">02</div>
+        <div class="agenda-text"><h3>Qué son los derechos culturales</h3><p>En nuestras palabras primero, y luego lo que dice la ley.</p></div>
+        <div class="agenda-time">10 MIN</div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">03</div>
+        <div class="agenda-text"><h3>Las tres barreras</h3><p>Económica, física y de comunicación, cada una con su ejemplo de todos los días.</p></div>
+        <div class="agenda-time">12 MIN</div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">04</div>
+        <div class="agenda-text"><h3>Los casos</h3><p>Zonas arqueológicas en Quintana Roo y una zona accesible en un estadio.</p></div>
+        <div class="agenda-time">20 MIN</div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">05</div>
+        <div class="agenda-text"><h3>Tu Actividad 2</h3><p>Dos barreras de tu proyecto y una medida para cada una. Y cierre.</p></div>
+        <div class="agenda-time">12 MIN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · BLOQUE 1 · LA INVITACIÓN -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 1 · 6 min</div>
+      <div class="slide-h1">Imagina esto: te llega una invitación</div>
+    </div>
+    <div class="slide-number-bg">01</div>
+  </div>
+  <div class="slide-body">
+    <p class="lead">Un amigo te invita a la mejor fiesta del año. <b>Tu nombre está en la lista.</b> Pero:</p>
+    <div class="trio">
+      <div class="pocket">
+        <div class="big">1</div>
+        <h4>El cover cuesta $800</h4>
+        <p>Y es quincena de las flacas.</p>
+      </div>
+      <div class="pocket">
+        <div class="big">2</div>
+        <h4>Es en un tercer piso</h4>
+        <p>Sin elevador. Y vas con tu abuela, que usa bastón.</p>
+      </div>
+      <div class="pocket">
+        <div class="big">3</div>
+        <h4>La invitación llegó en alemán</h4>
+        <p>No sabes ni a qué hora es.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · PREGUNTA · INVITACIÓN -->
+<section class="slide qgroup">
+  <div class="slide-body">
+    <div class="q-label">Pausa el video · La invitación</div>
+    <div class="q-text">¿Estás invitado o no?</div>
+    <p class="q-hint">Piénsalo un momento: en el papel sí. Pero ¿puedes entrar? Anota tu respuesta y sigue.</p>
+  </div>
+</section>
+
+<!-- 05 · BLOQUE 1 · LA IDEA -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 1 · 6 min</div>
+      <div class="slide-h1">La idea de toda la clase</div>
+    </div>
+    <div class="slide-number-bg">01</div>
+  </div>
+  <div class="slide-body">
+    <div class="concept">
+      <div class="lbl">En una frase</div>
+      <p>Tener derecho a algo no es lo mismo que <em>poder entrar</em>. Lo que se interpone se llama barrera.</p>
+    </div>
+    <div class="pocket-row">
+      <div class="pocket one">
+        <div class="p-lbl">El papel</div>
+        <h4>El derecho</h4>
+        <p>Lo que la ley te reconoce: puedes ir, ver, participar.</p>
+      </div>
+      <div class="pocket two">
+        <div class="p-lbl">La puerta</div>
+        <h4>El acceso</h4>
+        <p>Lo que pasa en la vida real: si te alcanza, si llegas, si te enteras.</p>
+      </div>
+    </div>
+    <p class="body-text">Tú, como gestor, vas a decidir precios, sedes y difusión. <b>Ahí se abre o se cierra la puerta.</b></p>
+  </div>
+</section>
+
+<!-- 06 · BLOQUE 2 · QUÉ SON -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 2 · 10 min</div>
+      <div class="slide-h1">¿Qué son los derechos culturales?</div>
+    </div>
+    <div class="slide-number-bg">02</div>
+  </div>
+  <div class="slide-body">
+    <div class="concept">
+      <div class="lbl">En llano</div>
+      <p>Tu derecho a <em>ver, hacer y ser parte</em> de la cultura. No solo de sentarte en la butaca, también de subirte al escenario.</p>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Ver:</b> ir a un museo, a un concierto, a una zona arqueológica.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Hacer:</b> tocar, pintar, bailar, crear algo tuyo.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Ser parte:</b> elegir tu identidad y pertenecer a tu comunidad.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Hablar en tu lengua:</b> comunicarte en el idioma que elijas.</span></div>
+    </div>
+    <p class="body-text"><i>Piensa en un festival: el público ejerce su derecho a ver, y los artistas su derecho a hacer.</i></p>
+  </div>
+</section>
+
+<!-- 07 · BLOQUE 2 · DÓNDE ESTÁ ESCRITO -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 2 · 10 min</div>
+      <div class="slide-h1">¿Dónde está escrito?</div>
+    </div>
+    <div class="slide-number-bg">02</div>
+  </div>
+  <div class="slide-body">
+    <div class="ficha-stack">
+      <div class="ficha">
+        <div class="ficha-head"><span class="ficha-art">Art. 4</span><span class="ficha-law">Constitución</span></div>
+        <p>Toda persona tiene <b>derecho al acceso a la cultura</b> y a disfrutar los bienes y servicios culturales que da el Estado. Es el piso de la escalera que vimos la semana pasada.</p>
+      </div>
+      <div class="ficha">
+        <div class="ficha-head"><span class="ficha-art">Art. 11</span><span class="ficha-law">LGCDC</span></div>
+        <p>La lista de tus derechos culturales. Entre ellos: <b>acceder a la cultura</b> (fr. I), <b>participar de forma activa y creativa</b> (fr. V) y <b>comunicarte en la lengua que elijas</b> (fr. VII).</p>
+      </div>
+    </div>
+    <p class="body-text"><i>LGCDC es la Ley General de Cultura y Derechos Culturales. Su última reforma salió en el Diario Oficial el 15 de enero de 2026.</i></p>
+  </div>
+</section>
+
+<!-- 08 · BLOQUE 2 · LO QUE DEBE PROMOVER EL ESTADO -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 2 · 10 min</div>
+      <div class="slide-h1">Y lo que el gobierno tiene que promover</div>
+    </div>
+    <div class="slide-number-bg">02</div>
+  </div>
+  <div class="slide-body">
+    <div class="ficha">
+      <div class="ficha-head"><span class="ficha-art">Art. 12</span><span class="ficha-law">LGCDC</span></div>
+      <p>Los tres niveles de gobierno deben promover, entre otras cosas:</p>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Descuentos y entrada a museos y zonas arqueológicas</b> para estudiantes, profes, adultos mayores, personas con discapacidad y de escasos recursos (fr. IV).</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Eventos gratuitos</b> en escenarios y plazas públicas (fr. V).</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Acceso a la cultura en las lenguas nacionales</b>, también con tecnología (fr. X).</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Inclusión de personas con discapacidad</b> y grupos vulnerables (fr. XI). El art. 14 lo refuerza.</span></div>
+    </div>
+    <p class="body-text">Fíjate: cada fracción es una <b>medida contra una barrera</b>.</p>
+  </div>
+</section>
+
+<!-- 09 · BLOQUE 2 · PALABRAS -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 2 · 10 min</div>
+      <div class="slide-h1">Cuatro palabras para hoy</div>
+    </div>
+    <div class="slide-number-bg">02</div>
+  </div>
+  <div class="slide-body">
+    <div class="menu-grid">
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Acceso:</b> poder llegar, entrar y disfrutar de verdad.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Barrera:</b> lo que se interpone entre la persona y la actividad.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Accesibilidad:</b> que un lugar o un mensaje lo pueda usar cualquiera, con o sin discapacidad.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt"><b>Medida:</b> lo que tú haces para quitar o bajar una barrera.</span></div>
+    </div>
+    <div class="concept">
+      <div class="lbl">Ojo</div>
+      <p>Una barrera casi nunca es mala fe. Casi siempre es algo que <em>nadie pensó</em>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · BLOQUE 3 · ECONÓMICA -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 3 · 12 min</div>
+      <div class="slide-h1">Barrera 1: la económica</div>
+    </div>
+    <div class="slide-number-bg">03</div>
+  </div>
+  <div class="slide-body">
+    <p class="lead">Es el cover de la fiesta. Pero <b>el boleto es solo la punta</b>.</p>
+    <div class="pocket-row">
+      <div class="pocket one">
+        <div class="p-lbl">Lo que se ve</div>
+        <h4>El precio de entrada</h4>
+        <p>El boleto, el cargo por servicio de la boletera, el estacionamiento.</p>
+      </div>
+      <div class="pocket two">
+        <div class="p-lbl">Lo que no se ve</div>
+        <h4>Todo lo demás</h4>
+        <p>El transporte, la comida, la niñera, el día de trabajo que pierdes si el evento es en martes a mediodía.</p>
+      </div>
+    </div>
+    <p class="body-text"><b>La pregunta llave:</b> ¿le alcanza a quien quiero que venga?</p>
+  </div>
+</section>
+
+<!-- 11 · BLOQUE 3 · FÍSICA -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 3 · 12 min</div>
+      <div class="slide-h1">Barrera 2: la física</div>
+    </div>
+    <div class="slide-number-bg">03</div>
+  </div>
+  <div class="slide-body">
+    <p class="lead">Es el tercer piso sin elevador. También es <b>la distancia y el horario</b>.</p>
+    <div class="menu-grid">
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">Escaleras sin rampa, o una rampa que nadie mantiene.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">Un baño al que no cabe una silla de ruedas.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">Una sede lejos, sin transporte de regreso de noche.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">Dos horas de pie, al sol, sin dónde sentarse.</span></div>
+    </div>
+    <div class="case">
+      <div class="case-tag">CNDH · Recomendación 92/2019 <span class="flag">México · 2019</span></div>
+      <p>Una profesora de 68 años que usa muletas se quejó porque el elevador de la Escuela Nacional de Antropología e Historia (ENAH), que depende del INAH, <b>llevaba meses descompuesto</b> y faltaban pasamanos. La CNDH concluyó que se violó su derecho a la accesibilidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · BLOQUE 3 · COMUNICACIÓN -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 3 · 12 min</div>
+      <div class="slide-h1">Barrera 3: la de comunicación</div>
+    </div>
+    <div class="slide-number-bg">03</div>
+  </div>
+  <div class="slide-body">
+    <p class="lead">Es la invitación en alemán. Si no te enteras o no entiendes, <b>es como si no existiera</b>.</p>
+    <div class="menu-grid">
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">El flyer solo en inglés, en una ciudad donde también se habla maya.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">Un video sin subtítulos, o un concierto sin intérprete para personas sordas.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">La difusión solo en una red social que tu público no usa.</span></div>
+      <div class="menu-item"><span class="m-mark">§</span><span class="txt">"Es gratis", pero nadie dice cómo, cuándo ni qué llevar.</span></div>
+    </div>
+    <p class="body-text"><b>La pregunta llave:</b> ¿se entera y entiende quien quiero que venga?</p>
+  </div>
+</section>
+
+<!-- 13 · BLOQUE 3 · RESUMEN -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 3 · 12 min</div>
+      <div class="slide-h1">Tres preguntas para cualquier proyecto</div>
+    </div>
+    <div class="slide-number-bg">03</div>
+  </div>
+  <div class="slide-body">
+    <div class="trio">
+      <div class="pocket">
+        <div class="p-lbl">Económica</div>
+        <h4>¿Le alcanza?</h4>
+        <p>Boleto y todo lo que cuesta llegar.</p>
+      </div>
+      <div class="pocket">
+        <div class="p-lbl">Física</div>
+        <h4>¿Llega y entra?</h4>
+        <p>Sede, distancia, horario, instalaciones.</p>
+      </div>
+      <div class="pocket">
+        <div class="p-lbl">Comunicación</div>
+        <h4>¿Se entera y entiende?</h4>
+        <p>Idioma, formato, canal, información clara.</p>
+      </div>
+    </div>
+    <p class="body-text">Con estas tres preguntas vamos a leer los casos. Y con estas mismas vas a revisar tu proyecto.</p>
+  </div>
+</section>
+
+<!-- 14 · BLOQUE 4 · CASO INAH -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 4 · Caso</div>
+      <div class="slide-h1">El caso: entrar a una zona arqueológica en Quintana Roo</div>
+    </div>
+    <div class="slide-number-bg">04</div>
+  </div>
+  <div class="slide-body">
+    <div class="case">
+      <div class="case-tag">Tarifas INAH 2026 <span class="flag">Quintana Roo · 2026</span></div>
+      <h3>Mismo lugar, distinto precio según quién eres</h3>
+      <p><b>Desde el 1 de enero de 2026,</b> Tulum, Cobá, San Gervasio y el Museo Maya de Cancún cuestan <b>$209</b>. Las tarifas salen del art. 288 de la Ley Federal de Derechos.</p>
+      <p><b>Mexicanos y extranjeros residentes</b> tienen descuento, y los <b>domingos entran gratis</b>.</p>
+      <p><b>No pagan:</b> menores de 13 años, estudiantes y profes con credencial, personas con INAPAM, personas con discapacidad y personas de comunidades originarias cercanas.</p>
+      <p class="open-note">Las cifras son de la prensa (Uno TV, 7 ene 2026) y de una tarjeta informativa del INAH (18 ago 2025). No juzgamos si el precio es justo: lo usamos para ver barreras y medidas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · PREGUNTA · INAH -->
+<section class="slide qgroup">
+  <div class="slide-body">
+    <div class="q-label">Pausa el video · Zonas arqueológicas</div>
+    <div class="q-text">¿Qué barrera intenta bajar cada medida? ¿Y quién se sigue quedando afuera?</div>
+    <p class="q-hint">Pista: piensa en alguien de Playa que trabaja de lunes a sábado. Y en alguien que nunca se enteró de que el domingo es gratis.</p>
+  </div>
+</section>
+
+<!-- 16 · BLOQUE 4 · LAS TRES PREGUNTAS AL INAH -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 4 · 20 min</div>
+      <div class="slide-h1">Las tres preguntas, aplicadas al caso</div>
+    </div>
+    <div class="slide-number-bg">04</div>
+  </div>
+  <div class="slide-body">
+    <table class="ftable q">
+      <tr><td>¿Le alcanza?</td><td>¿Qué cambia entre un turista, alguien de Playa y un estudiante? ¿Qué gastos hay además de la entrada?</td></tr>
+      <tr><td>¿Llega y entra?</td><td>¿Cómo llegas a Cobá sin coche? ¿Un domingo gratis sirve igual si vives en Chetumal?</td></tr>
+      <tr><td>¿Se entera y entiende?</td><td>¿Dónde se informa lo de los domingos? ¿Qué hay que llevar para comprobar que eres residente?</td></tr>
+    </table>
+    <div class="concept">
+      <div class="lbl">Lo que nos deja</div>
+      <p>Una medida bien pensada baja una barrera, pero <em>puede dejar otra intacta</em>. Por eso se revisan las tres.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 · BLOQUE 4 · CONTRASTE GNP -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 4 · Contraste</div>
+      <div class="slide-h1">Así se ve una medida concreta</div>
+    </div>
+    <div class="slide-number-bg">04</div>
+  </div>
+  <div class="slide-body">
+    <div class="case">
+      <div class="case-tag">Zona accesible · Estadio GNP Seguros <span class="flag">CDMX · 2026</span></div>
+      <h3>Un concierto que también se ve y se siente</h3>
+      <p>El 3 y 4 de septiembre de 2026, con Yuridia, OCESA y GNP estrenaron una zona para <b>personas sordas o con discapacidad auditiva</b>.</p>
+      <p>Incluye <b>intérpretes de Lengua de Señas Mexicana</b> y <b>chalecos que convierten la música en vibración</b>. La zona se elige desde la venta de boletos.</p>
+      <p class="open-note">Es una iniciativa de empresas privadas, no una obligación que la nota explique. La usamos como ejemplo de medida, no como modelo único.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 · PREGUNTA · GNP -->
+<section class="slide qgroup">
+  <div class="slide-body">
+    <div class="q-label">Pausa el video · Estadio GNP</div>
+    <div class="q-text">¿Qué barrera ataca esta medida? ¿Y cuál podría quedar pendiente?</div>
+    <p class="q-hint">Pista: pasa la medida por las tres preguntas. ¿Cuánto cuesta el boleto? ¿Cómo se entera una persona sorda de que existe esa zona?</p>
+  </div>
+</section>
+
+<!-- 19 · BLOQUE 5 · ACTIVIDAD 2 -->
+<section class="slide task-slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 5 · Entrega de la semana</div>
+      <div class="slide-h1">Tu Actividad 2</div>
+    </div>
+    <div class="slide-number-bg">05</div>
+  </div>
+  <div class="slide-body">
+    <div class="task-card">
+      <div class="task-kicker">Actividad 2 · Individual</div>
+      <h3>Dos barreras y dos medidas para tu proyecto</h3>
+      <ul>
+        <li>Pasa tu proyecto por las <b>tres preguntas</b>: ¿le alcanza?, ¿llega y entra?, ¿se entera y entiende?</li>
+        <li>Elige <b>dos barreras</b> reales. Para cada una di de qué tipo es y <b>a quién deja afuera</b>.</li>
+        <li>Propón una <b>medida concreta</b> para cada una: qué haces, quién lo hace y cuándo.</li>
+        <li>Apoya cada medida en un artículo (Constitución art. 4 o LGCDC) que hayas <b>abierto en la fuente oficial</b>.</li>
+        <li>Cierra con 3 a 5 líneas, con tus palabras: qué barrera no habías visto antes.</li>
+      </ul>
+      <div class="task-meta">
+        <span><b>Formato:</b> Word o PDF, 1 a 2 cuartillas</span>
+        <span><b>Fecha límite:</b> viernes 18 de diciembre</span>
+        <span><b>Fuera de la semana:</b> máximo 8</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 · BLOQUE 5 · EJEMPLO -->
+<section class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-tag">Bloque 5 · Ejemplo</div>
+      <div class="slide-h1">Así se ve una entrega lista</div>
+    </div>
+    <div class="slide-number-bg">05</div>
+  </div>
+  <div class="slide-body">
+    <p class="body-text">Proyecto de ejemplo: <b>concierto de jazz con boleto en un foro de Playa del Carmen</b>.</p>
+    <table class="ftable">
+      <tr><th>Barrera</th><th>A quién deja afuera</th><th>Medida concreta</th><th>Fundamento</th></tr>
+      <tr><td><b>Económica:</b> el boleto cuesta $450</td><td>Estudiantes y jóvenes de la ciudad</td><td>50 boletos a $150 con credencial, a la venta en taquilla una semana antes. Lo coordina producción.</td><td>LGCDC art. 12, fr. IV<br>diputados.gob.mx</td></tr>
+      <tr><td><b>Comunicación:</b> difusión solo en Instagram y en inglés</td><td>Gente local que no sigue la cuenta o no lee inglés</td><td>Carteles y post en español en la Casa de la Cultura y radio local, tres semanas antes. Lo hace comunicación.</td><td>LGCDC art. 11, fr. I<br>diputados.gob.mx</td></tr>
+    </table>
+    <p class="body-text"><i>Ojo: en tu entrega pon el enlace completo a la ley.</i></p>
+  </div>
+</section>
+
+<!-- 21 · CIERRE -->
+<section class="slide closing">
+  <div class="closing-frame"></div>
+  <div class="rule">Recap en una frase</div>
+  <h2>Tener derecho es estar en la lista. Tu chamba como gestor es <b>abrir la puerta</b>.</h2>
+  <p class="next">Próxima semana · 19 de diciembre · Patrimonio cultural y espacios históricos · Asíncrona</p>
+</section>
+
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="counter" id="counter">01 / 21</div>
+<div class="nav">
+  <button onclick="prevSlide()" aria-label="Anterior">‹</button>
+  <button onclick="nextSlide()" aria-label="Siguiente">›</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const progressBar = document.getElementById('progressBar');
+const counter = document.getElementById('counter');
+
+function showSlide(index) {
+  if (index < 0) index = slides.length - 1;
+  if (index >= slides.length) index = 0;
+  slides[current].classList.remove('active');
+  current = index;
+  slides[current].classList.add('active');
+  progressBar.style.width = ((current + 1) / slides.length * 100) + '%';
+  counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+}
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') prevSlide();
+});
+showSlide(0);
+</script>
+</body></html>
